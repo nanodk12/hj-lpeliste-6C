@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <title>Dit navn</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 30px 20px 20px 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #2a4d7a;
+            margin-bottom: 24px;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            background: #eaf0fb;
+            margin-bottom: 10px;
+            padding: 10px 16px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 1.1em;
+        }
+        button {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Hjælpeliste</h1>
+        <ul id="navneListe"></ul>
+    </div>
+    <script>
+        function opdaterListe() {
+            const navne = JSON.parse(localStorage.getItem('navneListe') || '[]');
+            const ul = document.getElementById('navneListe');
+            ul.innerHTML = '';
+            if (navne.length === 0) {
+                ul.innerHTML = '<li>Ingen navne indtastet.</li>';
+            } else {
+                navne.forEach((navn, index) => {
+                    const li = document.createElement('li');
+                    li.textContent = navn + ' ';
+                    const fjernBtn = document.createElement('button');
+                    fjernBtn.textContent = 'Fjern';
+                    fjernBtn.onclick = function() {
+                        navne.splice(index, 1);
+                        localStorage.setItem('navneListe', JSON.stringify(navne));
+                        opdaterListe();
+                    };
+                    li.appendChild(fjernBtn);
+                    ul.appendChild(li);
+                });
+            }
+        }
+        opdaterListe();
+
+        // Opdater listen automatisk hvis localStorage ændres i en anden fane
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'navneListe') {
+                opdaterListe();
+            }
+        });
+    </script>
+</body>
+</html>

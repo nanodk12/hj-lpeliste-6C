@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <title>Indtast dit navn</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 30px 20px 20px 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #2a4d7a;
+            margin-bottom: 24px;
+        }
+        form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            justify-content: center;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #bfcbe3;
+            font-size: 1em;
+        }
+        button {
+            background: #2a4d7a;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #18345a;
+        }
+        h2 {
+            color: #2a4d7a;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            background: #eaf0fb;
+            margin-bottom: 10px;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Indtast dit navn</h1>
+        <form id="navnForm">
+            <input type="text" id="navnInput" placeholder="Skriv dit navn" required>
+            <button type="submit">Tilføj navn</button>
+        </form>
+        <h2>Navneliste</h2>
+        <ul id="navneListe"></ul>
+    </div>
+    <script>
+        function opdaterNavneListe() {
+            const navne = JSON.parse(localStorage.getItem('navneListe') || '[]');
+            const ul = document.getElementById('navneListe');
+            ul.innerHTML = '';
+            if (navne.length === 0) {
+                ul.innerHTML = '<li>Ingen navne indtastet.</li>';
+            } else {
+                navne.forEach(navn => {
+                    const li = document.createElement('li');
+                    li.textContent = navn;
+                    ul.appendChild(li);
+                });
+            }
+        }
+
+        document.getElementById('navnForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const navn = document.getElementById('navnInput').value.trim();
+            if (navn) {
+                let navne = JSON.parse(localStorage.getItem('navneListe') || '[]');
+                navne.push(navn);
+                localStorage.setItem('navneListe', JSON.stringify(navne));
+                document.getElementById('navnInput').value = '';
+                opdaterNavneListe();
+            }
+        });
+
+        // Vis listen automatisk ved indlæsning
+        opdaterNavneListe();
+
+        // Opdater listen automatisk hvis localStorage ændres i en anden fane
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'navneListe') {
+                opdaterNavneListe();
+            }
+        });
+    </script>
+</body>
+</html>
